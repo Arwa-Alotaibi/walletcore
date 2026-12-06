@@ -1,81 +1,102 @@
-# WalletCore
+# 💸 WalletCore
 
-WalletCore is a digital wallet and transaction management system built with Java and Spring Boot.
+**A digital wallet and transaction management system built with Java and Spring Boot.**
 
-The project focuses on wallet operations, transaction management, data consistency, and handling financial operations in a simulated environment.
+WalletCore is a backend system designed to manage digital wallets and financial transactions, with a focus on data consistency, transaction integrity, and reliable financial operations.
 
-## Tech Stack
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)
+![MySQL](https://img.shields.io/badge/MySQL-Database-blue)
+![Maven](https://img.shields.io/badge/Maven-Build-red)
+![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+
+## 🛠️ Tech Stack
 
 - Java 21
 - Spring Boot
-- Spring Data JPA
-- Hibernate
+- Spring Data JPA & Hibernate
 - MySQL
 - Bean Validation
 - ModelMapper
 - Maven
-- Git & GitHub
 
-## Features
+## ✨ Features
 
-### User Management
+### 👤 User Management
+
 - User registration and profile management.
 - Password hashing using BCrypt.
-- User account deactivation with business validations.
+- Account deactivation with business rule validation.
 
-### Wallet Management
+### 💳 Wallet Management
+
 - Wallet creation and balance management.
 - Automatic wallet activation after the first successful top-up.
-- Wallet status validation.
+- Wallet status management and validation.
 
-### Transaction Management
-- Wallet top-up.
-- Transaction status management.
+### 💰 Transaction Management
+
+- Wallet top-up and withdrawal.
+- Balance validation and insufficient funds handling.
+- Transaction lifecycle management.
 - Tracking rejected transactions and rejection reasons.
-- Separation of business and technical failures.
-- Independent transaction recording and financial processing.
+- Separation of business rejections and technical failures.
 
-## Technical Highlights
+## ⚙️ Technical Highlights
 
 - Layered architecture and separation of responsibilities.
 - RESTful API design.
+- Independent transaction recording and financial processing.
 - Transaction management using `@Transactional` and `REQUIRES_NEW`.
 - JPA dirty checking.
 - Optimistic locking using `@Version`.
 - Centralized exception handling.
 - Request validation and DTO mapping.
 
-## Project Structure
+## 🔄 Transaction Processing
 
-    walletcore/
-    ├── wallet-service/
-    │   ├── src/main/java/
-    │   │   ├── controller/
-    │   │   ├── service/
-    │   │   ├── repository/
-    │   │   ├── model/
-    │   │   ├── dto/
-    │   │   ├── mapper/
-    │   │   └── exception/
-    │   └── pom.xml
-    └── README.md
+WalletCore separates transaction recording from financial processing to preserve transaction records even when financial operations fail.
 
-## Development Roadmap
+```
+Transaction Request
+        │
+        ▼
+Create Pending Transaction
+        │
+        ▼
+Financial Processing
+        │
+        ├── Success ──────────► COMPLETED
+        │
+        ├── Business Error ───► REJECTED
+        │
+        └── Technical Error ──► FAILED
+```
 
-- [x] Project setup and database design
-- [x] User management
-- [x] Wallet management
-- [x] Wallet top-up
-- [ ] Money transfer
-- [ ] Transaction history and dynamic filtering
-- [ ] Concurrency and rollback testing
-- [ ] Notification service integration
-- [ ] Unit and integration testing
-- [ ] API documentation
-- [ ] Docker configuration
+Financial operations are executed within transactional boundaries to maintain data consistency and prevent partial balance updates.
 
-## Project Status
+## 📁 Project Structure
 
-Under active development.
+```
+walletcore/
+├── wallet-service/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/walletcore/wallet_service/
+│   │   │   │       ├── controller/
+│   │   │   │       ├── service/
+│   │   │   │       ├── repository/
+│   │   │   │       ├── model/
+│   │   │   │       ├── dto/
+│   │   │   │       ├── mapper/
+│   │   │   │       ├── enums/
+│   │   │   │       └── exception/
+│   │   │   └── resources/
+│   │   └── test/
+│   └── pom.xml
+└── README.md
+```
+**WalletCore** — A personal backend development project exploring digital wallets and reliable transaction processing.
 
-This project is intended for learning and demonstrating backend development concepts. Financial operations are simulated and do not involve real money.
+All financial operations are simulated and do not involve real money.
