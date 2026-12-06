@@ -1,7 +1,8 @@
 package com.walletcore.wallet_service.service;
 
-import com.walletcore.wallet_service.dto.TopUpResponse;
+import com.walletcore.wallet_service.dto.WalletTransactionResponse;
 import com.walletcore.wallet_service.enums.TransactionStatus;
+import com.walletcore.wallet_service.enums.TransactionType;
 import com.walletcore.wallet_service.enums.WalletStatus;
 import com.walletcore.wallet_service.exception.ResourceNotFoundException;
 import com.walletcore.wallet_service.mapper.TransactionMapper;
@@ -34,7 +35,7 @@ public class FinancialProcessingService {
     }
 
     @Transactional
-    public TopUpResponse processTopUp(Long transactionId){
+    public WalletTransactionResponse processTopUp(Long transactionId){
         Transaction transaction = transactionRepository.findById(transactionId)
                 .orElseThrow(()->new ResourceNotFoundException("transaction id not found"));
         transactionValidationService.validateTransactionIsPending(transaction.getTransactionStatus());
@@ -47,5 +48,25 @@ public class FinancialProcessingService {
             wallet.setWalletStatus(WalletStatus.ACTIVE);
             transaction.setTransactionStatus(TransactionStatus.COMPLETED);
         return transactionMapper.mapToResponse(transaction);
+    }
+
+    @Transactional
+    public WalletTransactionResponse processWithdrawal(Long transactionId){
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(()->new ResourceNotFoundException("transaction id not found"));
+        transactionValidationService.validateTransactionIsPending(transaction.getTransactionStatus());
+
+        if(!TransactionType.WITHDRAWAL.equals(transaction.getTransactionType())){
+            throw new IllegalStateException("Invalid transaction type");
+        }
+        Wallet senderWallet = transaction.getSenderWallet() ;
+        userValidationService.validateUserIsActive(senderWallet.getUser().getUserStatus());
+        walletValidationService.validateWithdrawal(senderWallet.getWalletStatus()
+                ,transaction.getAmount(),senderWallet.getBalance());
+        BigDecimal newBalance = senderWallet.getBalance().subtract(transaction.getAmount());
+        senderWallet.setBalance(newBalance);
+        transaction.setTransactionStatus(TransactionStatus.COMPLETED);
+        return transactionMapper.mapToResponse(transaction);
+
     }
 }

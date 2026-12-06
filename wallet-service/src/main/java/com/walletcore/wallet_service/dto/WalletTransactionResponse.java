@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class TopUpResponse {
+public class WalletTransactionResponse {
     private Long transactionId;
     private TransactionType transactionType;
     private TransactionStatus transactionStatus;

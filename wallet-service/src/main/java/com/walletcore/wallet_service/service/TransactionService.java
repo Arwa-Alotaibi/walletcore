@@ -1,10 +1,11 @@
 package com.walletcore.wallet_service.service;
 
-import com.walletcore.wallet_service.dto.TopUpRequest;
-import com.walletcore.wallet_service.dto.TopUpResponse;
+import com.walletcore.wallet_service.dto.WalletAmountRequest;
+import com.walletcore.wallet_service.dto.WalletTransactionResponse;
 import org.springframework.stereotype.Service;
 
 @Service
 public interface TransactionService {
-    TopUpResponse topUp(Long walletId, TopUpRequest topUpRequest);
+    WalletTransactionResponse topUp(Long walletId, WalletAmountRequest walletAmountRequest);
+    WalletTransactionResponse withdraw(Long walletId, WalletAmountRequest walletAmountRequest);
 }

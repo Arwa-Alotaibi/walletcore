@@ -2,8 +2,11 @@ package com.walletcore.wallet_service.service;
 
 import com.walletcore.wallet_service.enums.WalletStatus;
 import com.walletcore.wallet_service.exception.ConflictException;
+import com.walletcore.wallet_service.model.Wallet;
 import com.walletcore.wallet_service.repository.WalletRepository;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 
 @Service
 public class WalletValidationService {
@@ -26,6 +29,15 @@ public class WalletValidationService {
         if(!WalletStatus.ACTIVE.equals(walletStatus)&& !WalletStatus.PENDING_ACTIVATION.equals(walletStatus)){
             throw new ConflictException("Top-up is not allowed for wallet status: " + walletStatus);
 
+        }
+    }
+
+    public void validateWithdrawal(WalletStatus walletStatus, BigDecimal amount,BigDecimal balance){
+        if(!WalletStatus.ACTIVE.equals(walletStatus)){
+            throw new ConflictException("Withdrawal is not allowed for wallet status: " + walletStatus);
+        }
+        if(amount.compareTo(balance) > 0){
+            throw new ConflictException("Insufficient wallet balance " );
         }
     }
 }

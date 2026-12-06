@@ -1,6 +1,5 @@
 package com.walletcore.wallet_service.dto;
 
-import jakarta.persistence.Column;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -13,7 +12,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class TopUpRequest {
+public class WalletAmountRequest {
     @NotNull
     @Positive
     @Digits(integer = 17, fraction = 2)

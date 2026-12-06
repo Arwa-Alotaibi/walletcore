@@ -1,8 +1,8 @@
 package com.walletcore.wallet_service.controller;
 
 
-import com.walletcore.wallet_service.dto.TopUpRequest;
-import com.walletcore.wallet_service.dto.TopUpResponse;
+import com.walletcore.wallet_service.dto.WalletAmountRequest;
+import com.walletcore.wallet_service.dto.WalletTransactionResponse;
 import com.walletcore.wallet_service.service.TransactionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -19,10 +19,20 @@ public class TransactionController {
     }
 
     @PostMapping("/{walletId}/top-up")
-    public ResponseEntity<TopUpResponse> topUp(@PathVariable Long walletId ,
-                                               @Valid @RequestBody TopUpRequest topUpRequest){
-        TopUpResponse topUpResponse= transactionService.topUp(walletId,
-                topUpRequest);
-        return ResponseEntity.status(HttpStatus.CREATED).body(topUpResponse);
+    public ResponseEntity<WalletTransactionResponse> topUp(@PathVariable Long walletId ,
+                                                           @Valid @RequestBody WalletAmountRequest walletAmountRequest){
+        WalletTransactionResponse walletTransactionResponse = transactionService.topUp(walletId,
+                walletAmountRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(walletTransactionResponse);
     }
+
+    @PostMapping("/{walletId}/withdrawal")
+    public ResponseEntity<WalletTransactionResponse> withdrawal(@PathVariable Long walletId ,
+                                                           @Valid @RequestBody WalletAmountRequest walletAmountRequest){
+        WalletTransactionResponse walletTransactionResponse = transactionService.withdraw(walletId,
+                walletAmountRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(walletTransactionResponse);
+    }
+
+
 }
