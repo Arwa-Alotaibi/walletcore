@@ -27,14 +27,12 @@ public class TransactionMapper {
 
     private Wallet getWallet(Transaction transaction) {
         return switch (transaction.getTransactionType()) {
-            case TOP_UP ->
+            case TOP_UP, TRANSFER ->
                  transaction.getReceiverWallet();
 
             case WITHDRAWAL ->
                  transaction.getSenderWallet();
 
-            case TRANSFER -> throw new IllegalStateException(
-                    "Transfer is not supported yet");
         };
     }
 

@@ -41,13 +41,13 @@ public class TransactionValidationService {
         switch(transactionType){
             case TOP_UP -> {
                 if (receiverWalletId == null || senderWalletId != null) {
-                    throw new IllegalArgumentException(
+                    throw new HandleArgumentException(
                             "Invalid wallets for TOP_UP");
                 }
             }
             case WITHDRAWAL -> {
                 if (receiverWalletId != null || senderWalletId == null) {
-                    throw new IllegalArgumentException(
+                    throw new HandleArgumentException(
                             "Invalid wallets for WITHDRAWAL"
                     );
                 }
@@ -55,12 +55,12 @@ public class TransactionValidationService {
             }
             case TRANSFER -> {
                 if (receiverWalletId == null || senderWalletId == null) {
-                    throw new IllegalArgumentException(
+                    throw new HandleArgumentException(
                             "Invalid wallets for TRANSFER"
                     );
                 }
                 if (receiverWalletId.equals(senderWalletId)) {
-                    throw new IllegalArgumentException(
+                    throw new HandleArgumentException(
                             "Sender and receiver wallets must be different"
                     );
                 }

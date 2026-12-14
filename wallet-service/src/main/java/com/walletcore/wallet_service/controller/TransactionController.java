@@ -1,6 +1,7 @@
 package com.walletcore.wallet_service.controller;
 
 
+import com.walletcore.wallet_service.dto.TransferRequestDto;
 import com.walletcore.wallet_service.dto.WalletAmountRequest;
 import com.walletcore.wallet_service.dto.WalletTransactionResponse;
 import com.walletcore.wallet_service.service.TransactionService;
@@ -31,6 +32,12 @@ public class TransactionController {
                                                            @Valid @RequestBody WalletAmountRequest walletAmountRequest){
         WalletTransactionResponse walletTransactionResponse = transactionService.withdraw(walletId,
                 walletAmountRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(walletTransactionResponse);
+    }
+
+    @PostMapping("/transfer")
+    public ResponseEntity<WalletTransactionResponse> transfer(@Valid @RequestBody TransferRequestDto transferRequestDto){
+        WalletTransactionResponse walletTransactionResponse = transactionService.transfer(transferRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(walletTransactionResponse);
     }
 

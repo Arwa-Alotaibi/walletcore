@@ -36,10 +36,8 @@ public class FinancialProcessingService {
 
     @Transactional
     public WalletTransactionResponse processTopUp(Long transactionId){
-        Transaction transaction = transactionRepository.findById(transactionId)
-                .orElseThrow(()->new ResourceNotFoundException("transaction id not found"));
-        transactionValidationService.validateTransactionIsPending(transaction.getTransactionStatus());
-         transactionValidationService.validateTransactionForTopUp(transaction.getTransactionType());
+        Transaction transaction = getPendingTransaction(transactionId);
+        transactionValidationService.validateTransactionForTopUp(transaction.getTransactionType());
             Wallet wallet = transaction.getReceiverWallet();
             userValidationService.validateUserIsActive(wallet.getUser().getUserStatus());
             walletValidationService.validateWalletForTopUp(wallet.getWalletStatus());
@@ -52,21 +50,47 @@ public class FinancialProcessingService {
 
     @Transactional
     public WalletTransactionResponse processWithdrawal(Long transactionId){
-        Transaction transaction = transactionRepository.findById(transactionId)
-                .orElseThrow(()->new ResourceNotFoundException("transaction id not found"));
-        transactionValidationService.validateTransactionIsPending(transaction.getTransactionStatus());
+        Transaction transaction = getPendingTransaction(transactionId);
 
         if(!TransactionType.WITHDRAWAL.equals(transaction.getTransactionType())){
             throw new IllegalStateException("Invalid transaction type");
         }
         Wallet senderWallet = transaction.getSenderWallet() ;
         userValidationService.validateUserIsActive(senderWallet.getUser().getUserStatus());
-        walletValidationService.validateWithdrawal(senderWallet.getWalletStatus()
-                ,transaction.getAmount(),senderWallet.getBalance());
+        walletValidationService.validateActiveWallet(senderWallet.getWalletStatus());
+        walletValidationService.validateSufficientBalance(transaction.getAmount(),senderWallet.getBalance());
         BigDecimal newBalance = senderWallet.getBalance().subtract(transaction.getAmount());
         senderWallet.setBalance(newBalance);
         transaction.setTransactionStatus(TransactionStatus.COMPLETED);
         return transactionMapper.mapToResponse(transaction);
 
+    }
+
+    @Transactional
+    public WalletTransactionResponse processTransfer(Long transactionId){
+        Transaction transaction = getPendingTransaction(transactionId);
+        if(!TransactionType.TRANSFER.equals(transaction.getTransactionType())){
+            throw new IllegalStateException("Invalid transaction type");
+        }
+        Wallet senderWallet = transaction.getSenderWallet() ;
+        userValidationService.validateUserIsActive(senderWallet.getUser().getUserStatus());
+
+        Wallet receiverWallet = transaction.getReceiverWallet() ;
+        userValidationService.validateUserIsActive(receiverWallet.getUser().getUserStatus());
+        walletValidationService.validateTransfer(senderWallet,receiverWallet,transaction.getAmount());
+        BigDecimal senderBalanceAfterTransfer = senderWallet.getBalance().subtract(transaction.getAmount());
+        BigDecimal receiverBalanceAfterTransfer = receiverWallet.getBalance().add(transaction.getAmount());
+        senderWallet.setBalance(senderBalanceAfterTransfer);
+        receiverWallet.setBalance(receiverBalanceAfterTransfer);
+        transaction.setTransactionStatus(TransactionStatus.COMPLETED);
+        return transactionMapper.mapToResponse(transaction);
+    }
+
+
+    private Transaction getPendingTransaction(Long transactionId){
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(()->new ResourceNotFoundException("transaction id not found"));
+        transactionValidationService.validateTransactionIsPending(transaction.getTransactionStatus());
+        return transaction;
     }
 }

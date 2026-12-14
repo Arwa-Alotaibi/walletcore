@@ -12,6 +12,7 @@ import com.walletcore.wallet_service.repository.WalletRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.math.BigDecimal;
 
@@ -21,7 +22,10 @@ public class TransactionRecordService {
     private final TransactionRepository transactionRepository;
     private final TransactionValidationService transactionValidationService;
 
-    public TransactionRecordService(WalletRepository walletRepository, TransactionRepository transactionRepository, TransactionValidationService transactionValidationService) {
+    public TransactionRecordService(WalletRepository walletRepository,
+                                    TransactionRepository transactionRepository,
+                                    TransactionValidationService transactionValidationService,
+                                    WalletValidationService walletValidationService) {
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
         this.transactionValidationService = transactionValidationService;

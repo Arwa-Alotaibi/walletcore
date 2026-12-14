@@ -1,5 +1,6 @@
 package com.walletcore.wallet_service.service;
 
+import com.walletcore.wallet_service.dto.TransferRequestDto;
 import com.walletcore.wallet_service.dto.WalletAmountRequest;
 import com.walletcore.wallet_service.dto.WalletTransactionResponse;
 import com.walletcore.wallet_service.enums.TransactionType;
@@ -24,6 +25,13 @@ public class TransactionServiceImpl implements TransactionService{
                 createPendingTransaction(walletId, null,walletAmountRequest.getAmount(), TransactionType.TOP_UP);
         return executeTransaction(transactionId,
                 financialProcessingService::processTopUp);
+    }
+
+    @Override
+    public WalletTransactionResponse transfer(TransferRequestDto transferRequestDto){
+        Long transactionId = transactionRecordService.
+                createPendingTransaction(transferRequestDto.getReceiverWalletId(), transferRequestDto.getSenderWalletId(), transferRequestDto.getAmount(), TransactionType.TRANSFER);
+        return executeTransaction(transactionId,financialProcessingService::processTransfer);
     }
 
     @Override
