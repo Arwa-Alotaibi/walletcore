@@ -1,11 +1,10 @@
 package com.walletcore.wallet_service.controller;
 
 
-import com.walletcore.wallet_service.dto.TransferRequestDto;
-import com.walletcore.wallet_service.dto.WalletAmountRequest;
-import com.walletcore.wallet_service.dto.WalletTransactionResponse;
+import com.walletcore.wallet_service.dto.*;
 import com.walletcore.wallet_service.service.TransactionService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,6 +38,13 @@ public class TransactionController {
     public ResponseEntity<WalletTransactionResponse> transfer(@Valid @RequestBody TransferRequestDto transferRequestDto){
         WalletTransactionResponse walletTransactionResponse = transactionService.transfer(transferRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(walletTransactionResponse);
+    }
+
+    @GetMapping("/search/{walletId}")
+    public ResponseEntity<TransactionSearchResponse> searchTransactions(@PathVariable @Positive Long walletId,
+                                                              @Valid @ModelAttribute TransactionSearchRequest transactionSearchRequest){
+        TransactionSearchResponse transactions = transactionService.searchTransactions(transactionSearchRequest,walletId);
+        return ResponseEntity.ok(transactions);
     }
 
 
