@@ -41,6 +41,9 @@ WalletCore is a backend system designed to manage digital wallets and financial 
 - Transaction lifecycle management.
 - Tracking rejected transactions and rejection reasons.
 - Separation of business rejections and technical failures.
+-  Money transfer between wallets.
+- Sender and receiver wallet validation.
+- Prevention of transfers to the same wallet.
 
 ## ⚙️ Technical Highlights
 
